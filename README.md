@@ -1,10 +1,16 @@
 # basalt-swarm
 
-Transparent OpenAI & Anthropic SSE proxy, context-tiered priority scheduler, and live telemetry router for [Basalt](https://github.com/jesdga95/basalt) local LLM inference servers.
+![6.29M Context Slots at 361.8 tok/s on One 16 GB Laptop GPU](docs/assets/basalt_6m_hero_2x.png)
+
+Transparent OpenAI & Anthropic SSE proxy, context-tiered priority scheduler, and live telemetry router for [Basalt](https://github.com/jesdga95/basalt) local LLM inference servers — paired with our engine-level [`--slot-tiers`](https://github.com/cuhawk/basalt/tree/feat/slot-tiers) + [`--kv-host-lazy` (`KvHostSlabPool` + elastic VMM `idx_pooled`)](https://github.com/cuhawk/basalt/tree/feat/kv-host-slab-pool) fork.
+
+> **Full Technical Deep-Dive & Benchmark Audit:** [6.29M Context Slots at 361.8 tok/s on One 16 GB Laptop GPU (sourald.com)](https://sourald.com/notes/basalt-6m-context-16gb-rtx5080/)
 
 Designed for multi-agent swarms where **long-context architects (`1M`)**, **reviewers (`512K`)**, and **latency-sensitive tool callers (`256K`)** share a single GPU + host-RAM Basalt instance without letting 50K–1M prefills starve short tool loops or thrash parked KV slots.
 
 ## Architecture
+
+![End-to-End Architecture: Tiered Swarm Router + Zero-Recapture Lazy Slab Engine](docs/assets/basalt_6m_architecture.png)
 
 ```
 OpenAI (/v1/chat/completions, /v1/responses)
@@ -68,6 +74,10 @@ Requests are routed to `256k` (`262,144`), `512k` (`524,288`), or `1m` (`1,048,5
 All client headers, tool definitions, reasoning fields, and SSE frames pass through verbatim on both OpenAI (`/v1/chat/completions`, `/v1/responses`) and Anthropic (`/v1/messages`) endpoints.
 
 ## Verified Basalt Benchmarks (Stock v0.7.3 & Tiered Lazy-Host Fork)
+
+![Breaking the 16 GB VRAM and 60 GB RAM Offload Cliff](docs/assets/basalt_6m_throughput_vram.png)
+
+![Swarm Tail-Latency Protection and Simultaneous 1.55M-Token Needle Proof](docs/assets/basalt_6m_needle_swarm.png)
 
 Measured on **NVIDIA GeForce RTX 5080 Laptop GPU (16,303 MiB VRAM, Blackwell `sm_120`) + 60.9 GiB RAM**, `Qwen4-35B-A3B-abliterated-NVFP4.basalt` (`32.02 GiB`), Basalt `v0.7.3` + `feat/slot-tiers` + `feat/kv-host-slab-pool`.
 
