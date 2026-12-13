@@ -1,0 +1,69 @@
+{
+  "title": "Basalt Swarm Tiered Router",
+  "uid": "basalt-swarm-v1",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "TTFT p95 by Context Tier (s)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(basalt_swarm_ttft_seconds_bucket[1m])) by (le, tier))",
+          "legendFormat": "{{tier}} p95"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Queue Depth & Active Leases",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [
+        { "expr": "basalt_swarm_queue_depth", "legendFormat": "queue {{tier}}" },
+        { "expr": "basalt_swarm_active_leases", "legendFormat": "active leases" }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "SSD Expert Spill (Bytes)",
+      "gridPos": { "h": 6, "w": 6, "x": 0, "y": 8 },
+      "targets": [
+        { "expr": "basalt_swarm_backend_experts_spilled_bytes", "legendFormat": "SSD bytes" }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Router RSS (MiB)",
+      "gridPos": { "h": 6, "w": 6, "x": 6, "y": 8 },
+      "targets": [
+        { "expr": "basalt_swarm_rss_bytes / 1048576", "legendFormat": "RSS MiB" }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Backend Decode Throughput (tok/s)",
+      "gridPos": { "h": 6, "w": 12, "x": 12, "y": 8 },
+      "targets": [
+        { "expr": "basalt_swarm_backend_decode_tok_s", "legendFormat": "decode tok/s" }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Tier Promotions, Demotions & Cancellations",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 14 },
+      "targets": [
+        { "expr": "rate(basalt_swarm_tier_promotions_total[1m])", "legendFormat": "promote {{from_tier}}->{{to_tier}}" },
+        { "expr": "rate(basalt_swarm_tier_demotions_total[1m])", "legendFormat": "demote {{from_tier}}->{{to_tier}}" },
+        { "expr": "rate(basalt_swarm_cancellations_total[1m])", "legendFormat": "cancel {{phase}}" }
+      ]
+    }
+  ]
+}

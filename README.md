@@ -1,3 +1,116 @@
 # basalt-swarm
 
-Context-tiered swarm router, priority admission scheduler, and live telemetry proxy for Basalt LLM engines.
+Transparent OpenAI & Anthropic SSE proxy, context-tiered priority scheduler, and live telemetry router for [Basalt](https://github.com/jesdga95/basalt) local LLM inference servers.
+
+Designed for multi-agent swarms where **long-context architects (`1M`)**, **reviewers (`512K`)**, and **latency-sensitive tool callers (`256K`)** share a single GPU + host-RAM Basalt instance without letting 50K–1M prefills starve short tool loops or thrash parked KV slots.
+
+## Architecture
+
+```
+OpenAI (/v1/chat/completions, /v1/responses)
+Anthropic (/v1/messages)
+        │
+        ▼
+┌──────────────────────────────────────────────────────────────────────┐
+│ basalt-swarm (Starlette + httpx + uvloop + orjson, ~60 MiB RSS)      │
+│                                                                      │
+│  1. Exact BPE Token Counter (/tokenize segment LRU, 0-token diff)    │
+│  2. Tier Resolver (X-Context-Tier > qwen4:{1m,512k,256k,auto}        │
+│                    > sticky session history > exact rendered tokens) │
+│  3. Priority + SPF + Aging Scheduler                                 │
+│     • Large-prefill guard (caps concurrent PromptRead loans)         │
+│     • Phase transition to decoding on actual first token/tool delta  │
+│     • Client-disconnect cancellation propagation                     │
+│  4. Zero-Copy Raw SSE Passthrough (no lossy format translation)      │
+│  5. Auto-Detecting Engine Adapter                                    │
+│     • stock_streamed  (guaranteed 1M lanes + shared fast lane)       │
+│     • stock_elastic   (0.88 × elastic_kv_ceiling token admission)    │
+│     • tiered_fork     (heterogeneous --slot-tiers + KvHostSlabPool)  │
+└───────────────────────────────┬──────────────────────────────────────┘
+                                │ HTTP/1.1 + x-session-id lane routing
+                                ▼
+                  Basalt Server (/v1/status, /slots, /tokenize)
+```
+
+## Quick Start
+
+```bash
+uv sync
+
+# 1. Start Basalt (example: stock v0.7.3 5×1M streamed with 0 GiB SSD spill)
+basalt serve /path/to/Qwen4-35B-A3B-abliterated-NVFP4.basalt \
+  --host 127.0.0.1 --port 18081 \
+  --max-slots 5 --context-length 1048576 --kv-resident 20480 \
+  --conversation-cache-disk-mib 32768
+
+# 2. Start basalt-swarm on 0.0.0.0:8081 (LAN accessible)
+uv run basalt-swarm serve --host 0.0.0.0 --port 8081 --upstream http://127.0.0.1:18081 --model qwen4
+
+# 3. Live terminal dashboard
+uv run basalt-swarm top --url http://127.0.0.1:8081
+```
+
+### Tier Selection Priority
+
+Requests are routed to `256k` (`262,144`), `512k` (`524,288`), or `1m` (`1,048,576`) using the following precedence:
+
+1. Explicit header: `X-Context-Tier: 1m | 512k | 256k`
+2. Model alias: `qwen4:1m`, `qwen4:512k`, `qwen4:256k` (`qwen4:auto` or bare `qwen4` auto-sizes)
+3. Sticky session tier (`x-session-id`, `x-claude-code-session-id`, `x-opencode-session-id`, etc.) with hysteresis (`85%` auto-promote, `<50%` post-compaction demote)
+4. Exact BPE token count via Basalt `/tokenize` + `max_tokens` reserve + Basalt's 8-token slack
+
+All client headers, tool definitions, reasoning fields, and SSE frames pass through verbatim on both OpenAI (`/v1/chat/completions`, `/v1/responses`) and Anthropic (`/v1/messages`) endpoints.
+
+## Verified Stock Basalt v0.7.3 Benchmarks
+
+Measured on **NVIDIA GeForce RTX 5080 Laptop GPU (16,303 MiB VRAM, Blackwell `sm_120`) + 60.9 GiB RAM**, `Qwen4-35B-A3B-abliterated-NVFP4.basalt` (`32.02 GiB`), Basalt `v0.7.3`.
+
+Methodology: **Fresh cold Basalt restart + disjoint `prompt_salt` per run** (zero leaked NVMe KV cache hits between `direct` and `proxied`), replaying a mixed steady-contention swarm (`1M` architects + `512K` reviewers + `12 × 256K` OpenAI & Anthropic two-tool callers across `t=4..18s`). Full artifacts: [`bench/baseline.json`](bench/baseline.json) and [`bench/results_stock.json`](bench/results_stock.json).
+
+### 1. Stock `5×1M` Streamed (`--kv-resident 20480`, `14,640 MiB` VRAM, `0 B` SSD spill)
+
+| Metric | Direct Basalt | `basalt-swarm` | Delta |
+|---|---:|---:|---:|
+| `256k` Tool-Runner **p50 TTFT** | `68.64 s` | **`5.03 s`** | **92.7% faster (`13.6×`)** |
+| `256k` Tool-Runner **p95 TTFT** | `76.39 s` | **`29.67 s`** | **61.16% faster** |
+| `256k` Tool-Runner **max TTFT** | `77.59 s` | **`29.69 s`** | **61.7% faster** |
+| Single-Stream Decode Overhead (512 tok) | `129.00 t/s` | `139.53 t/s` | **`-8.16%`** (≤5% gate) |
+| Valid Tool Calls (`read_file` + `grep_search`) | `24 / 24` (`100%`) | `24 / 24` (`100%`) | **100% parity** |
+| Errors / False Stream Aborts | `0 / 0` | `0 / 0` | Clean |
+| Proxy Process RSS | — | **`60.07 MiB`** | `< 100 MiB` gate |
+
+### 2. Stock `12×1M` Elastic (`--kv-pool`, `elastic_kv_ceiling = 1,490,944` tokens, `0 B` SSD spill)
+
+| Metric | Direct Basalt | `basalt-swarm` | Delta |
+|---|---:|---:|---:|
+| `256k` Tool-Runner **p95 TTFT** | `6.39 s` | **`5.91 s`** | **7.59% faster** |
+| `512k` Reviewer **p95 TTFT** | `73.87 s` | **`23.43 s`** | **68.3% faster** |
+| Aggregate Throughput | `32.66 t/s` | `32.47 t/s` | `-0.58%` parity |
+| Valid Tool Calls | `24 / 24` (`100%`) | `24 / 24` (`100%`) | **100% parity** |
+| Proxy Process RSS | — | **`63.62 MiB`** | `< 100 MiB` gate |
+
+## Observability & Endpoints
+
+- `GET /health` — Upstream reachability & adapter mode (`stock_streamed`, `stock_elastic`, `tiered_fork`)
+- `GET /v1/models` — Exposes base model plus `:1m`, `:512k`, `:256k`, `:auto` aliases
+- `GET /swarm/status` — Live JSON telemetry (adapter state, VRAM/RAM/SSD spill, active leases, queues, recent events, process RSS)
+- `GET /metrics` — Prometheus exposition format (`basalt_swarm_*` counters, gauges, histograms); importable Grafana dashboard at [`bench/grafana_dashboard.json`](bench/grafana_dashboard.json)
+
+## Reproducing Benchmarks & Tests
+
+```bash
+# Lint, typecheck, and unit/integration suite
+uv run ruff check basalt_swarm tests
+uv run mypy basalt_swarm
+uv run pytest -v
+
+# Replay mixed swarm trace against a live direct and/or proxied endpoint
+uv run basalt-swarm bench \
+  --direct http://127.0.0.1:18081 \
+  --proxy http://127.0.0.1:8081 \
+  --out bench/custom_run.json
+```
+
+## License
+
+MIT — see [LICENSE](LICENSE).

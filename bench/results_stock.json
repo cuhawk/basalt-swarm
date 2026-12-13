@@ -1,0 +1,409 @@
+{
+  "trace_events": 22,
+  "seed": 42,
+  "generated_at": "2026-12-13T14:25:51Z",
+  "methodology": "Fresh cold Basalt server restart + disjoint prompt_salt per run (0 leaked disk KV hits)",
+  "decode_overhead": {
+    "direct": {
+      "tokens": 512,
+      "decode_s": 3.969,
+      "decode_tok_s": 129.0
+    },
+    "proxied": {
+      "tokens": 512,
+      "decode_s": 3.6694,
+      "decode_tok_s": 139.53
+    },
+    "decode_overhead_pct": -8.16
+  },
+  "direct": {
+    "total_requests": 22,
+    "errors": 0,
+    "error_samples": [],
+    "wall_s": 93.324,
+    "total_completion_tokens": 2298,
+    "aggregate_tok_s": 24.62,
+    "tool_calls_total": 24,
+    "tool_calls_valid": 24,
+    "invalid_tool_calls": [],
+    "tiers": {
+      "256k": {
+        "count": 12,
+        "ok": 12,
+        "p50_ttft_s": 68.6412,
+        "p95_ttft_s": 76.3911,
+        "max_ttft_s": 77.5882,
+        "p95_e2e_s": 77.7499,
+        "tokens": 1152
+      },
+      "512k": {
+        "count": 4,
+        "ok": 4,
+        "p50_ttft_s": 68.3804,
+        "p95_ttft_s": 72.2564,
+        "max_ttft_s": 72.2564,
+        "p95_e2e_s": 78.4741,
+        "tokens": 384
+      },
+      "1m": {
+        "count": 6,
+        "ok": 6,
+        "p50_ttft_s": 44.2975,
+        "p95_ttft_s": 89.0358,
+        "max_ttft_s": 89.0358,
+        "p95_e2e_s": 93.299,
+        "tokens": 762
+      }
+    }
+  },
+  "proxied": {
+    "total_requests": 22,
+    "errors": 0,
+    "error_samples": [],
+    "wall_s": 100.264,
+    "total_completion_tokens": 2304,
+    "aggregate_tok_s": 22.98,
+    "tool_calls_total": 24,
+    "tool_calls_valid": 24,
+    "invalid_tool_calls": [],
+    "tiers": {
+      "256k": {
+        "count": 12,
+        "ok": 12,
+        "p50_ttft_s": 5.0261,
+        "p95_ttft_s": 29.6723,
+        "max_ttft_s": 29.6889,
+        "p95_e2e_s": 32.3332,
+        "tokens": 1152
+      },
+      "512k": {
+        "count": 4,
+        "ok": 4,
+        "p50_ttft_s": 67.1828,
+        "p95_ttft_s": 84.1942,
+        "max_ttft_s": 84.1942,
+        "p95_e2e_s": 88.5346,
+        "tokens": 384
+      },
+      "1m": {
+        "count": 6,
+        "ok": 6,
+        "p50_ttft_s": 47.8132,
+        "p95_ttft_s": 98.9738,
+        "max_ttft_s": 98.9738,
+        "p95_e2e_s": 100.2236,
+        "tokens": 768
+      }
+    }
+  },
+  "swarm_status": {
+    "service": "basalt-swarm",
+    "upstream_url": "http://127.0.0.1:18081",
+    "process": {
+      "rss_mib": 60.07
+    },
+    "adapter": {
+      "healthy": true,
+      "loaded": true,
+      "mode": "stock_streamed",
+      "model": "qwen4",
+      "max_context": 1048576,
+      "elastic_kv_ceiling": null,
+      "serving_slots": 5,
+      "running_slots": 1,
+      "experts_spilled_bytes": 0,
+      "ram_avail_gib": 2.71,
+      "vram_used_mib": 14936.0,
+      "vram_total_mib": 16303.0,
+      "decode_tok_s": 92.1,
+      "prefill_tok_s": 4854.9,
+      "conversation_restores": 0,
+      "host_committed_gib": null,
+      "host_budget_gib": null
+    },
+    "scheduler": {
+      "active_leases": 0,
+      "active_large_prefills": 0,
+      "reserved_tokens": 0,
+      "queue_total": 0,
+      "queue_by_tier": {
+        "256k": 0,
+        "512k": 0,
+        "1m": 0
+      },
+      "tracked_sessions": 26,
+      "active_lanes": [],
+      "active_slots": []
+    },
+    "recent_events": [
+      {
+        "path": "/v1/chat/completions",
+        "tier": "256k",
+        "lane": "swarm-lane-fast-0",
+        "prompt_tokens": 43,
+        "matched_prefix": 0,
+        "e2e_s": 1.208,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/chat/completions",
+        "tier": "256k",
+        "lane": "swarm-lane-fast-0",
+        "prompt_tokens": 43,
+        "matched_prefix": 0,
+        "e2e_s": 1.094,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/chat/completions",
+        "tier": "256k",
+        "lane": "swarm-lane-fast-0",
+        "prompt_tokens": 43,
+        "matched_prefix": 0,
+        "e2e_s": 1.095,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/chat/completions",
+        "tier": "256k",
+        "lane": "swarm-lane-fast-0",
+        "prompt_tokens": 43,
+        "matched_prefix": 0,
+        "e2e_s": 1.116,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/chat/completions",
+        "tier": "256k",
+        "lane": "swarm-lane-fast-0",
+        "prompt_tokens": 327,
+        "matched_prefix": 0,
+        "e2e_s": 5.963,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/messages",
+        "tier": "256k",
+        "lane": "swarm-lane-fast-0",
+        "prompt_tokens": 327,
+        "matched_prefix": 272,
+        "e2e_s": 3.714,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/chat/completions",
+        "tier": "1m",
+        "lane": "swarm-lane-1m-0",
+        "prompt_tokens": 50587,
+        "matched_prefix": 0,
+        "e2e_s": 12.252,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/chat/completions",
+        "tier": "256k",
+        "lane": "swarm-lane-fast-0",
+        "prompt_tokens": 327,
+        "matched_prefix": 272,
+        "e2e_s": 1.386,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/messages",
+        "tier": "256k",
+        "lane": "swarm-lane-fast-0",
+        "prompt_tokens": 329,
+        "matched_prefix": 272,
+        "e2e_s": 8.436,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/chat/completions",
+        "tier": "256k",
+        "lane": "swarm-lane-fast-0",
+        "prompt_tokens": 329,
+        "matched_prefix": 272,
+        "e2e_s": 5.761,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/messages",
+        "tier": "256k",
+        "lane": "swarm-lane-fast-0",
+        "prompt_tokens": 329,
+        "matched_prefix": 272,
+        "e2e_s": 5.548,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/messages",
+        "tier": "256k",
+        "lane": "swarm-lane-fast-0",
+        "prompt_tokens": 327,
+        "matched_prefix": 272,
+        "e2e_s": 1.735,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/messages",
+        "tier": "256k",
+        "lane": "swarm-lane-fast-0",
+        "prompt_tokens": 329,
+        "matched_prefix": 272,
+        "e2e_s": 5.138,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/chat/completions",
+        "tier": "256k",
+        "lane": "swarm-lane-fast-0",
+        "prompt_tokens": 331,
+        "matched_prefix": 272,
+        "e2e_s": 2.519,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/messages",
+        "tier": "256k",
+        "lane": "swarm-lane-fast-0",
+        "prompt_tokens": 331,
+        "matched_prefix": 272,
+        "e2e_s": 2.263,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/chat/completions",
+        "tier": "512k",
+        "lane": "swarm-lane-fast-0",
+        "prompt_tokens": 25676,
+        "matched_prefix": 0,
+        "e2e_s": 22.206,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/chat/completions",
+        "tier": "256k",
+        "lane": "swarm-lane-fast-0",
+        "prompt_tokens": 332,
+        "matched_prefix": 0,
+        "e2e_s": 32.395,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/chat/completions",
+        "tier": "1m",
+        "lane": "swarm-lane-1m-0",
+        "prompt_tokens": 50587,
+        "matched_prefix": 39,
+        "e2e_s": 44.024,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/chat/completions",
+        "tier": "256k",
+        "lane": "swarm-lane-fast-0",
+        "prompt_tokens": 332,
+        "matched_prefix": 272,
+        "e2e_s": 32.33,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/chat/completions",
+        "tier": "1m",
+        "lane": "swarm-lane-1m-1",
+        "prompt_tokens": 50587,
+        "matched_prefix": 0,
+        "e2e_s": 52.327,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/chat/completions",
+        "tier": "512k",
+        "lane": "swarm-lane-fast-0",
+        "prompt_tokens": 25676,
+        "matched_prefix": 0,
+        "e2e_s": 54.431,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/chat/completions",
+        "tier": "1m",
+        "lane": "swarm-lane-1m-0",
+        "prompt_tokens": 50587,
+        "matched_prefix": 39,
+        "e2e_s": 69.364,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/chat/completions",
+        "tier": "512k",
+        "lane": "swarm-lane-fast-0",
+        "prompt_tokens": 25676,
+        "matched_prefix": 39,
+        "e2e_s": 69.874,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/chat/completions",
+        "tier": "1m",
+        "lane": "swarm-lane-1m-0",
+        "prompt_tokens": 50587,
+        "matched_prefix": 39,
+        "e2e_s": 86.412,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/chat/completions",
+        "tier": "512k",
+        "lane": "swarm-lane-fast-0",
+        "prompt_tokens": 25676,
+        "matched_prefix": 39,
+        "e2e_s": 88.532,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/chat/completions",
+        "tier": "1m",
+        "lane": "swarm-lane-1m-0",
+        "prompt_tokens": 50587,
+        "matched_prefix": 39,
+        "e2e_s": 100.222,
+        "aborted": false,
+        "status": 200
+      }
+    ]
+  },
+  "proxy_rss_mib": 60.07,
+  "tool_runner_p95_ttft_improvement_pct": 61.16,
+  "stock_5x1m_telemetry": {
+    "vram_used_mib": 14640.0,
+    "spill_bytes": 0,
+    "ram_used_gib": 55.8,
+    "ram_total_gib": 60.9
+  }
+}
