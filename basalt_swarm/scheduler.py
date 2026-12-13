@@ -300,6 +300,8 @@ class SwarmScheduler:
             ),
         )
         hit = self._prefix_hit_for_slot(best_slot.id, req.prefix)
+        if self._large_prefill_blocked(req, hit, self._settings.max_concurrent_large_prefills, wait_s):
+            return False, "", False, None, 0
         lane_id = req.session_id or f"slot-{best_slot.id}"
         return True, lane_id, False, best_slot.id, hit
 

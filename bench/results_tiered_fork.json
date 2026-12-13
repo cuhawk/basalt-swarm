@@ -1,0 +1,517 @@
+{
+  "trace_events": 22,
+  "seed": 42,
+  "generated_at": "2026-12-13T16:06:13Z",
+  "backend_config": "4x1m,2x512k,4x256k --kv nvfp4 --kv-resident 20480 --kv-host-lazy --conversation-cache-disk-mib 32768 --resident-experts",
+  "methodology": "Fresh cold forked Basalt server restart + disjoint prompt_salt per run (0 leaked disk KV hits)",
+  "direct": {
+    "total_requests": 22,
+    "errors": 0,
+    "error_samples": [],
+    "wall_s": 14.32,
+    "total_completion_tokens": 2304,
+    "aggregate_tok_s": 160.89,
+    "tool_calls_total": 24,
+    "tool_calls_valid": 24,
+    "invalid_tool_calls": [],
+    "tiers": {
+      "256k": {
+        "count": 12,
+        "ok": 12,
+        "p50_ttft_s": 3.9817,
+        "p95_ttft_s": 9.7805,
+        "max_ttft_s": 9.8047,
+        "p95_e2e_s": 12.0381,
+        "tokens": 1152
+      },
+      "512k": {
+        "count": 4,
+        "ok": 4,
+        "p50_ttft_s": 9.8026,
+        "p95_ttft_s": 12.0573,
+        "max_ttft_s": 12.0573,
+        "p95_e2e_s": 13.0166,
+        "tokens": 384
+      },
+      "1m": {
+        "count": 6,
+        "ok": 6,
+        "p50_ttft_s": 9.8738,
+        "p95_ttft_s": 12.598,
+        "max_ttft_s": 12.598,
+        "p95_e2e_s": 14.2872,
+        "tokens": 768
+      }
+    }
+  },
+  "decode_overhead": {
+    "direct": {
+      "tokens": 512,
+      "decode_s": 3.1645,
+      "decode_tok_s": 161.79
+    },
+    "proxied": {
+      "tokens": 512,
+      "decode_s": 3.1142,
+      "decode_tok_s": 164.41
+    },
+    "decode_overhead_pct": -1.62
+  },
+  "proxied": {
+    "total_requests": 22,
+    "errors": 0,
+    "error_samples": [],
+    "wall_s": 15.046,
+    "total_completion_tokens": 2300,
+    "aggregate_tok_s": 152.86,
+    "tool_calls_total": 24,
+    "tool_calls_valid": 24,
+    "invalid_tool_calls": [],
+    "tiers": {
+      "256k": {
+        "count": 12,
+        "ok": 12,
+        "p50_ttft_s": 6.8274,
+        "p95_ttft_s": 6.979,
+        "max_ttft_s": 8.4198,
+        "p95_e2e_s": 8.5352,
+        "tokens": 1152
+      },
+      "512k": {
+        "count": 4,
+        "ok": 4,
+        "p50_ttft_s": 11.4769,
+        "p95_ttft_s": 12.9068,
+        "max_ttft_s": 12.9068,
+        "p95_e2e_s": 13.9088,
+        "tokens": 384
+      },
+      "1m": {
+        "count": 6,
+        "ok": 6,
+        "p50_ttft_s": 8.7428,
+        "p95_ttft_s": 14.0217,
+        "max_ttft_s": 14.0217,
+        "p95_e2e_s": 15.0056,
+        "tokens": 764
+      }
+    }
+  },
+  "swarm_status": {
+    "service": "basalt-swarm",
+    "upstream_url": "http://127.0.0.1:18083",
+    "process": {
+      "rss_mib": 53.29
+    },
+    "adapter": {
+      "healthy": true,
+      "loaded": true,
+      "mode": "tiered_fork",
+      "model": "Qwen4-35B-A3B",
+      "max_context": 1048576,
+      "elastic_kv_ceiling": 6291456,
+      "serving_slots": 10,
+      "running_slots": 1,
+      "experts_spilled_bytes": 0,
+      "ram_avail_gib": 25.86,
+      "vram_used_mib": 15088.0,
+      "vram_total_mib": 16303.0,
+      "decode_tok_s": 138.1,
+      "prefill_tok_s": 6229.3,
+      "conversation_restores": 10094,
+      "host_committed_gib": 0.492,
+      "host_budget_gib": 23.545
+    },
+    "scheduler": {
+      "active_leases": 0,
+      "active_large_prefills": 0,
+      "reserved_tokens": 0,
+      "queue_total": 0,
+      "queue_by_tier": {
+        "256k": 0,
+        "512k": 0,
+        "1m": 0
+      },
+      "tracked_sessions": 26,
+      "active_lanes": [],
+      "active_slots": []
+    },
+    "recent_events": [
+      {
+        "path": "/v1/chat/completions",
+        "tier": "256k",
+        "lane": "decode-sess-proxied-0",
+        "prompt_tokens": 43,
+        "matched_prefix": 0,
+        "e2e_s": 0.917,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/chat/completions",
+        "tier": "256k",
+        "lane": "decode-sess-proxied-1",
+        "prompt_tokens": 43,
+        "matched_prefix": 0,
+        "e2e_s": 0.879,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/chat/completions",
+        "tier": "256k",
+        "lane": "decode-sess-proxied-2",
+        "prompt_tokens": 43,
+        "matched_prefix": 0,
+        "e2e_s": 0.952,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/chat/completions",
+        "tier": "256k",
+        "lane": "decode-sess-proxied-3",
+        "prompt_tokens": 43,
+        "matched_prefix": 0,
+        "e2e_s": 0.886,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/chat/completions",
+        "tier": "512k",
+        "lane": "fork_proxied-sess-512k-0",
+        "prompt_tokens": 5130,
+        "matched_prefix": 0,
+        "e2e_s": 4.292,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/chat/completions",
+        "tier": "256k",
+        "lane": "fork_proxied-sess-256k-0",
+        "prompt_tokens": 310,
+        "matched_prefix": 0,
+        "e2e_s": 4.79,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/chat/completions",
+        "tier": "256k",
+        "lane": "fork_proxied-sess-256k-2",
+        "prompt_tokens": 315,
+        "matched_prefix": 0,
+        "e2e_s": 4.773,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/messages",
+        "tier": "256k",
+        "lane": "fork_proxied-sess-256k-1",
+        "prompt_tokens": 312,
+        "matched_prefix": 0,
+        "e2e_s": 4.801,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/chat/completions",
+        "tier": "256k",
+        "lane": "fork_proxied-sess-256k-4",
+        "prompt_tokens": 312,
+        "matched_prefix": 0,
+        "e2e_s": 4.743,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/messages",
+        "tier": "256k",
+        "lane": "fork_proxied-sess-256k-3",
+        "prompt_tokens": 310,
+        "matched_prefix": 0,
+        "e2e_s": 4.773,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/chat/completions",
+        "tier": "256k",
+        "lane": "fork_proxied-sess-256k-6",
+        "prompt_tokens": 310,
+        "matched_prefix": 0,
+        "e2e_s": 7.743,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/messages",
+        "tier": "256k",
+        "lane": "fork_proxied-sess-256k-9",
+        "prompt_tokens": 310,
+        "matched_prefix": 264,
+        "e2e_s": 8.401,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/chat/completions",
+        "tier": "256k",
+        "lane": "fork_proxied-sess-256k-10",
+        "prompt_tokens": 314,
+        "matched_prefix": 264,
+        "e2e_s": 8.41,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/chat/completions",
+        "tier": "1m",
+        "lane": "fork_proxied-sess-1m-0",
+        "prompt_tokens": 10099,
+        "matched_prefix": 0,
+        "e2e_s": 8.764,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/messages",
+        "tier": "256k",
+        "lane": "fork_proxied-sess-256k-5",
+        "prompt_tokens": 312,
+        "matched_prefix": 264,
+        "e2e_s": 8.533,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/messages",
+        "tier": "256k",
+        "lane": "fork_proxied-sess-256k-11",
+        "prompt_tokens": 314,
+        "matched_prefix": 264,
+        "e2e_s": 8.383,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/messages",
+        "tier": "256k",
+        "lane": "fork_proxied-sess-256k-7",
+        "prompt_tokens": 312,
+        "matched_prefix": 264,
+        "e2e_s": 8.509,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/chat/completions",
+        "tier": "256k",
+        "lane": "fork_proxied-sess-256k-8",
+        "prompt_tokens": 315,
+        "matched_prefix": 264,
+        "e2e_s": 10.222,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/chat/completions",
+        "tier": "512k",
+        "lane": "fork_proxied-sess-512k-1",
+        "prompt_tokens": 5130,
+        "matched_prefix": 0,
+        "e2e_s": 11.889,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/chat/completions",
+        "tier": "512k",
+        "lane": "fork_proxied-sess-512k-2",
+        "prompt_tokens": 5130,
+        "matched_prefix": 0,
+        "e2e_s": 13.444,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/chat/completions",
+        "tier": "1m",
+        "lane": "fork_proxied-sess-1m-3",
+        "prompt_tokens": 10099,
+        "matched_prefix": 0,
+        "e2e_s": 13.828,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/chat/completions",
+        "tier": "1m",
+        "lane": "fork_proxied-sess-1m-2",
+        "prompt_tokens": 10099,
+        "matched_prefix": 0,
+        "e2e_s": 13.878,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/chat/completions",
+        "tier": "1m",
+        "lane": "fork_proxied-sess-1m-1",
+        "prompt_tokens": 10099,
+        "matched_prefix": 0,
+        "e2e_s": 13.922,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/chat/completions",
+        "tier": "512k",
+        "lane": "fork_proxied-sess-512k-3",
+        "prompt_tokens": 5130,
+        "matched_prefix": 31,
+        "e2e_s": 13.907,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/chat/completions",
+        "tier": "1m",
+        "lane": "fork_proxied-sess-1m-4",
+        "prompt_tokens": 10099,
+        "matched_prefix": 31,
+        "e2e_s": 14.175,
+        "aborted": false,
+        "status": 200
+      },
+      {
+        "path": "/v1/chat/completions",
+        "tier": "1m",
+        "lane": "fork_proxied-sess-1m-5",
+        "prompt_tokens": 10099,
+        "matched_prefix": 31,
+        "e2e_s": 14.998,
+        "aborted": false,
+        "status": 200
+      }
+    ]
+  },
+  "concurrent_10way": {
+    "concurrency": 10,
+    "wall_s": 5.307,
+    "completion_tokens": 1920,
+    "aggregate_tok_s": 361.76
+  },
+  "needle_gate_900k_450k_200k": {
+    "turn1_wall_s": 169.96,
+    "turn1": [
+      {
+        "tier": "1m",
+        "session_id": "needle-gate-1m",
+        "prompt_tokens": 899880,
+        "cached_tokens": 0,
+        "ttft_s": 169.6,
+        "e2e_s": 169.96,
+        "reply": "NEEDLE_1M_EARLY=cobalt-otter-7419\nNEEDLE_1M_MID=amber-falcon-3826\nNEEDLE_1M_LATE=crimson-lynx-9154",
+        "recalled": {
+          "NEEDLE_1M_EARLY": true,
+          "NEEDLE_1M_MID": true,
+          "NEEDLE_1M_LATE": true
+        },
+        "all_found": true
+      },
+      {
+        "tier": "512k",
+        "session_id": "needle-gate-512k",
+        "prompt_tokens": 449909,
+        "cached_tokens": 449904,
+        "ttft_s": 2.49,
+        "e2e_s": 5.02,
+        "reply": "NEEDLE_512K_EARLY=velvet-heron-6203\nNEEDLE_512K_MID=quartz-badger-1948\nNEEDLE_512K_LATE=indigo-osprey-5572",
+        "recalled": {
+          "NEEDLE_512K_EARLY": true,
+          "NEEDLE_512K_MID": true,
+          "NEEDLE_512K_LATE": true
+        },
+        "all_found": true
+      },
+      {
+        "tier": "256k",
+        "session_id": "needle-gate-256k",
+        "prompt_tokens": 199899,
+        "cached_tokens": 199894,
+        "ttft_s": 1.16,
+        "e2e_s": 4.96,
+        "reply": "NEEDLE_256K_EARLY=silver-marten-8301\nNEEDLE_256K_MID=copper-wren-4617\nNEEDLE_256K_LATE=emerald-stoat-2789",
+        "recalled": {
+          "NEEDLE_256K_EARLY": true,
+          "NEEDLE_256K_MID": true,
+          "NEEDLE_256K_LATE": true
+        },
+        "all_found": true
+      }
+    ],
+    "turn2_warm_concurrent": [
+      {
+        "tier": "1m",
+        "prompt_tokens": 899968,
+        "cached_tokens": 899938,
+        "e2e_s": 2.7,
+        "match": true,
+        "reply": "amber-falcon-3826"
+      },
+      {
+        "tier": "512k",
+        "prompt_tokens": 450007,
+        "cached_tokens": 450002,
+        "e2e_s": 2.7,
+        "match": true,
+        "reply": "quartz-badger-1948"
+      },
+      {
+        "tier": "256k",
+        "prompt_tokens": 199993,
+        "cached_tokens": 199988,
+        "e2e_s": 2.77,
+        "match": true,
+        "reply": "copper-wren-4617"
+      }
+    ],
+    "concurrent_short_256k_tool": {
+      "e2e_s": 2.78,
+      "valid_tool_call": true
+    },
+    "live_host_kv": {
+      "lazy": true,
+      "committed_gib": 8.429,
+      "in_use_gib": 8.405,
+      "budget_gib": 23.545,
+      "committed_bytes": 9050259456,
+      "in_use_bytes": 9024307200,
+      "budget_bytes": 25280892928
+    },
+    "live_slots_ctx_used": [
+      243,
+      899938,
+      241,
+      243,
+      241,
+      449975,
+      243,
+      199961,
+      243,
+      243
+    ],
+    "router_rss_mib": 56.94,
+    "vram_used_mib": 15098,
+    "vram_total_mib": 16303,
+    "pswpout_delta": 0,
+    "xid_delta": null,
+    "prometheus_metrics_ok": true
+  },
+  "ssd_expert_spill_gib": 0.0,
+  "host_kv_pool_line": "lazy host KV slab pool: budget 23.54 GiB (1.12 MiB/chunk, ~4388864 live tokens across 10 QSA layers, RAM floor 3.50 GiB)"
+}

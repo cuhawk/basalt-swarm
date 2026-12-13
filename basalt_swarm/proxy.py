@@ -566,7 +566,9 @@ def create_app(
         # Streaming zero-copy raw SSE passthrough
         try:
             up_req = client.build_request("POST", target_url, content=forward_body, headers=upstream_headers)
+            del forward_body
             up_resp = await client.send(up_req, stream=True)
+            del up_req
         except httpx.HTTPError as exc:
             await scheduler.release(lease)
             metrics.requests_total.labels(endpoint=path, tier=lease.tier.value, status="502").inc()

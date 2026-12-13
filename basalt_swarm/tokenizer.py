@@ -53,6 +53,58 @@ class TokenCountBackend(Protocol):
     async def count_segments(self, segments: list[tuple[str, bool]]) -> list[int]: ...
 
 
+class _StreamingTokensCounter:
+    """Counts integer elements inside JSON `"tokens":[...]` without materializing a million-int list."""
+
+    __slots__ = ("_buf", "_state", "_commas", "_has_digit")
+
+    def __init__(self) -> None:
+        self._buf = bytearray()
+        self._state = 0  # 0=seeking key, 1=seeking '[', 2=inside '[...]', 3=done
+        self._commas = 0
+        self._has_digit = False
+
+    def feed(self, chunk: bytes) -> None:
+        if self._state == 3 or not chunk:
+            return
+        if self._state < 2:
+            self._buf.extend(chunk)
+            if self._state == 0:
+                idx = self._buf.find(b'"tokens"')
+                if idx < 0:
+                    # Keep tail in case key straddles chunk boundary.
+                    if len(self._buf) > 16:
+                        del self._buf[:-16]
+                    return
+                del self._buf[: idx + 8]
+                self._state = 1
+            if self._state == 1:
+                lb = self._buf.find(b"[")
+                if lb < 0:
+                    return
+                tail = bytes(self._buf[lb + 1 :])
+                self._buf.clear()
+                self._state = 2
+                if tail:
+                    self._consume_array(tail)
+            return
+        self._consume_array(chunk)
+
+    def _consume_array(self, data: bytes) -> None:
+        rb = data.find(b"]")
+        seg = data[:rb] if rb >= 0 else data
+        self._commas += seg.count(b",")
+        if not self._has_digit and seg.strip():
+            self._has_digit = True
+        if rb >= 0:
+            self._state = 3
+
+    def result(self) -> int | None:
+        if self._state != 3:
+            return None
+        return (self._commas + 1) if self._has_digit else 0
+
+
 class HttpTokenizeBackend:
     """Counts exact BPE tokens using Basalt's non-blocking POST /tokenize endpoint."""
 
@@ -74,23 +126,26 @@ class HttpTokenizeBackend:
         if not text:
             return 0
         payload = orjson.dumps({"content": text, "parse_special": parse_special})
+        counter = _StreamingTokensCounter()
         async with self._sem:
             try:
-                resp = await self._client.post(
+                async with self._client.stream(
+                    "POST",
                     self._url,
                     content=payload,
                     headers=self._headers,
-                    timeout=15.0,
-                )
+                    timeout=30.0,
+                ) as resp:
+                    if resp.status_code != 200:
+                        raise TokenizeUnavailableError(f"/tokenize returned HTTP {resp.status_code}")
+                    async for chunk in resp.aiter_bytes(chunk_size=65536):
+                        counter.feed(chunk)
             except httpx.HTTPError as exc:
                 raise TokenizeUnavailableError(str(exc)) from exc
-        if resp.status_code != 200:
-            raise TokenizeUnavailableError(f"/tokenize returned HTTP {resp.status_code}")
-        data = orjson.loads(resp.content)
-        tokens = data.get("tokens")
-        if not isinstance(tokens, list):
+        count = counter.result()
+        if count is None:
             raise TokenizeUnavailableError("malformed /tokenize response")
-        return len(tokens)
+        return count
 
     async def count_segments(self, segments: list[tuple[str, bool]]) -> list[int]:
         if not segments:

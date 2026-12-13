@@ -292,7 +292,7 @@ async def test_stock_elastic_mode_enforces_token_ceiling_without_blocking_small_
 
 
 async def test_tiered_fork_mode_routes_smallest_tier_and_protects_guaranteed_1m_slots() -> None:
-    sched = SwarmScheduler(RouterSettings(allow_spill_up=True))
+    sched = SwarmScheduler(RouterSettings(allow_spill_up=True, large_prefill_yield_wait_s=0.0))
     sched.update_snapshot(_tiered_fork_snap())
 
     # 4 x 256k requests fill slots 6..9; 5th 256k spills up to best_effort 512k slot 4 or 5, NEVER guaranteed 1m!
@@ -307,6 +307,7 @@ async def test_tiered_fork_mode_routes_smallest_tier_and_protects_guaranteed_1m_
                 prefix=_sig(f"f{i}", 50_000),
             )
         )
+        await sched.mark_decoding(lease.lease_id)
         leases.append(lease)
         assert lease.target_slot_id in {4, 5, 6, 7, 8, 9}
 
@@ -713,4 +714,60 @@ async def test_large_prefill_yields_to_queued_256k_up_to_fair_wait_cap() -> None
     await sched.release(f1)
     f2 = await asyncio.wait_for(t_f2, timeout=0.5)
     for x in (m0, m1, m_block, m2, f2):
+        await sched.release(x)
+
+
+async def test_tiered_fork_mode_caps_concurrent_large_prefills_for_256k_headroom() -> None:
+    sched = SwarmScheduler(RouterSettings(large_prefill_tokens=4096, max_concurrent_large_prefills=1))
+    sched.update_snapshot(_tiered_fork_snap())
+
+    # First large 1m prefill enters immediately on slot 0.
+    m0 = await sched.acquire(
+        AdmissionRequest(
+            tier=ContextTier.T1M,
+            prompt_tokens=20_000,
+            required_tokens=24_096,
+            session_id="tf-m0",
+            prefix=_sig("tf-m0", 20_000),
+        )
+    )
+    assert m0.target_slot_id == 0
+
+    # Second large 1m prefill MUST wait while m0 is still prefilling (preventing prefill-queue flooding).
+    t_m1 = asyncio.create_task(
+        sched.acquire(
+            AdmissionRequest(
+                tier=ContextTier.T1M,
+                prompt_tokens=20_000,
+                required_tokens=24_096,
+                session_id="tf-m1",
+                prefix=_sig("tf-m1", 20_000),
+            )
+        )
+    )
+    await asyncio.sleep(0.01)
+    assert not t_m1.done()
+
+    # Meanwhile a short 256k tool call MUST bypass the queued 1m prefill immediately on a 256k slot!
+    fast = await asyncio.wait_for(
+        sched.acquire(
+            AdmissionRequest(
+                tier=ContextTier.T256K,
+                prompt_tokens=512,
+                required_tokens=1_024,
+                session_id="tf-tool",
+                prefix=_sig("tf-tool", 512),
+            )
+        ),
+        timeout=0.5,
+    )
+    assert fast.target_slot_id == 6
+    assert not t_m1.done()
+
+    # Once m0 starts decoding, t_m1 is admitted cleanly.
+    await sched.mark_decoding(m0.lease_id)
+    m1 = await asyncio.wait_for(t_m1, timeout=0.5)
+    assert m1.target_slot_id == 1
+
+    for x in (m0, m1, fast):
         await sched.release(x)

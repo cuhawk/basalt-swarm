@@ -178,3 +178,21 @@ async def test_fallback_estimation_marks_estimated_true_when_backend_unavailable
     # Safety bound (~bytes/3.2 + framing) must be conservative (higher than len//4 = 80)
     assert res.prompt_tokens >= 100
     assert isinstance(res.prefix, PrefixSignature)
+
+
+def test_streaming_tokens_counter_handles_chunk_boundaries_and_empty_arrays() -> None:
+    from basalt_swarm.tokenizer import _StreamingTokensCounter
+
+    def count_chunked(raw: bytes, step: int) -> int | None:
+        c = _StreamingTokensCounter()
+        for i in range(0, len(raw), step):
+            c.feed(raw[i : i + step])
+        return c.result()
+
+    assert count_chunked(b'{"tokens":[]}', 3) == 0
+    assert count_chunked(b'{"tokens":[   ]}', 4) == 0
+    assert count_chunked(b'{"tokens":[42]}', 5) == 1
+    big = b'{"meta":"ok","tokens":[' + b",".join(str(i).encode() for i in range(10_000)) + b"]}"
+    assert count_chunked(big, 7) == 10_000
+    assert count_chunked(big, 1024) == 10_000
+    assert count_chunked(b'{"error":"bad"}', 5) is None

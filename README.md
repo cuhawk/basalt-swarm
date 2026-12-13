@@ -37,7 +37,13 @@ Anthropic (/v1/messages)
 ```bash
 uv sync
 
-# 1. Start Basalt (example: stock v0.7.3 5×1M streamed with 0 GiB SSD spill)
+# 1a. Start forked Basalt (4×1M + 2×512K + 4×256K = 6.29M virtual tokens, 0.0 GiB SSD spill)
+basalt serve /path/to/Qwen4-35B-A3B-abliterated-NVFP4.basalt \
+  --host 127.0.0.1 --port 18081 \
+  --slot-tiers 4x1m,2x512k,4x256k --kv nvfp4 --kv-resident 20480 --kv-host-lazy \
+  --conversation-cache-disk-mib 32768 --resident-experts
+
+# 1b. Or stock Basalt v0.7.3 (5×1M streamed with 0 GiB SSD spill)
 basalt serve /path/to/Qwen4-35B-A3B-abliterated-NVFP4.basalt \
   --host 127.0.0.1 --port 18081 \
   --max-slots 5 --context-length 1048576 --kv-resident 20480 \
@@ -61,11 +67,11 @@ Requests are routed to `256k` (`262,144`), `512k` (`524,288`), or `1m` (`1,048,5
 
 All client headers, tool definitions, reasoning fields, and SSE frames pass through verbatim on both OpenAI (`/v1/chat/completions`, `/v1/responses`) and Anthropic (`/v1/messages`) endpoints.
 
-## Verified Stock Basalt v0.7.3 Benchmarks
+## Verified Basalt Benchmarks (Stock v0.7.3 & Tiered Lazy-Host Fork)
 
-Measured on **NVIDIA GeForce RTX 5080 Laptop GPU (16,303 MiB VRAM, Blackwell `sm_120`) + 60.9 GiB RAM**, `Qwen4-35B-A3B-abliterated-NVFP4.basalt` (`32.02 GiB`), Basalt `v0.7.3`.
+Measured on **NVIDIA GeForce RTX 5080 Laptop GPU (16,303 MiB VRAM, Blackwell `sm_120`) + 60.9 GiB RAM**, `Qwen4-35B-A3B-abliterated-NVFP4.basalt` (`32.02 GiB`), Basalt `v0.7.3` + `feat/slot-tiers` + `feat/kv-host-slab-pool`.
 
-Methodology: **Fresh cold Basalt restart + disjoint `prompt_salt` per run** (zero leaked NVMe KV cache hits between `direct` and `proxied`), replaying a mixed steady-contention swarm (`1M` architects + `512K` reviewers + `12 × 256K` OpenAI & Anthropic two-tool callers across `t=4..18s`). Full artifacts: [`bench/baseline.json`](bench/baseline.json) and [`bench/results_stock.json`](bench/results_stock.json).
+Methodology: **Fresh cold Basalt restart + disjoint `prompt_salt` per run** (zero leaked NVMe KV cache hits between `direct` and `proxied`), replaying a mixed steady-contention swarm (`1M` architects + `512K` reviewers + `12 × 256K` OpenAI & Anthropic two-tool callers across `t=4..18s`). Full artifacts: [`bench/baseline.json`](bench/baseline.json), [`bench/results_stock.json`](bench/results_stock.json), and [`bench/results_tiered_fork.json`](bench/results_tiered_fork.json).
 
 ### 1. Stock `5×1M` Streamed (`--kv-resident 20480`, `14,640 MiB` VRAM, `0 B` SSD spill)
 
@@ -88,6 +94,24 @@ Methodology: **Fresh cold Basalt restart + disjoint `prompt_salt` per run** (zer
 | Aggregate Throughput | `32.66 t/s` | `32.47 t/s` | `-0.58%` parity |
 | Valid Tool Calls | `24 / 24` (`100%`) | `24 / 24` (`100%`) | **100% parity** |
 | Proxy Process RSS | — | **`63.62 MiB`** | `< 100 MiB` gate |
+
+### 3. Forked `4×1M + 2×512K + 4×256K` (`--slot-tiers` + `--kv-host-lazy` + Elastic VMM `idx_pooled`)
+
+10 concurrent tiered slots (`6,291,456` virtual tokens, **`0.00 GiB` SSD expert spill**, `6,469` GPU expert slots / `10.66 GiB` VRAM, `23.55 GiB` lazy host KV slab pool ≈ `4.39M` live physical tokens). Full artifact: [`bench/results_tiered_fork.json`](bench/results_tiered_fork.json).
+
+| Metric | Direct Fork | `basalt-swarm` (`tiered_fork`) | Delta / Gate |
+|---|---:|---:|---:|
+| 22-Event Mixed Trace Wall Time | `14.32 s` | `15.05 s` | `6.2×` faster vs stock `5×1M` (`93.3 s`) |
+| `256k` Tool-Runner **p95 TTFT** | `9.78 s` | **`6.98 s`** | **28.6% faster** |
+| Single-Stream Decode Overhead (512 tok) | `161.79 t/s` | **`164.41 t/s`** | **`-1.62%`** (≤5% gate) |
+| **10-Way Concurrent Mixed Decode** | — | **`361.76 t/s`** | **`5.17×`** vs stock `6×1M` (`70.0 t/s`) |
+| Valid Tool Calls (`read_file` + `grep_search`) | `24 / 24` (`100%`) | `24 / 24` (`100%`) | **100% parity**, `0` errors |
+| Proxy Process RSS (trace / after `900K+450K+200K`) | — | **`53.29 / 56.94 MiB`** | `< 100 MiB` gate |
+
+**Simultaneous Multi-Tier Needle-in-a-Haystack Gate (`900K + 450K + 200K` = `1.55M` live tokens):**
+- **Recall:** **`9 / 9` (`100%`)** exact passphrases across 10% / 50% / 90% depths in `1M` (`899,880` tok), `512K` (`449,909` tok), and `256K` (`199,899` tok) slots simultaneously.
+- **Warm Concurrent Turn 2 + 4th 256K Tool Call:** `100.0%` cached (`2.70 s` / `2.70 s` / `2.77 s`) alongside concurrent `read_file` tool call (`2.78 s`, valid).
+- **Resource Integrity:** `8.405 GiB` in-use / `8.429 GiB` committed lazy host KV (`99.7%` utilization), **`0.00 GiB` SSD expert spill**, `15,098 / 16,303 MiB` VRAM, **`0` `pswpout` swap-out**, **`0` CUDA Xid errors**, **`56.94 MiB`** router RSS.
 
 ## Observability & Endpoints
 
