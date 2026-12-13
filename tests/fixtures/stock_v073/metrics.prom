@@ -1,0 +1,155 @@
+# HELP basalt_requests_running Number of requests currently running.
+# TYPE basalt_requests_running gauge
+basalt_requests_running{model_name="qwen4"} 0
+# HELP basalt_requests_waiting Number of requests waiting to be processed.
+# TYPE basalt_requests_waiting gauge
+basalt_requests_waiting{model_name="qwen4"} 0
+# HELP basalt_prompt_tokens_total Number of prefill tokens processed.
+# TYPE basalt_prompt_tokens_total counter
+basalt_prompt_tokens_total{model_name="qwen4"} 0
+# HELP basalt_generation_tokens_total Number of generation tokens processed.
+# TYPE basalt_generation_tokens_total counter
+basalt_generation_tokens_total{model_name="qwen4"} 0
+# HELP basalt_prefix_cache_hit_tokens_total Number of prefix cache hit tokens.
+# TYPE basalt_prefix_cache_hit_tokens_total counter
+basalt_prefix_cache_hit_tokens_total{model_name="qwen4"} 0
+# HELP basalt_prefix_cache_query_tokens_total Number of prefix cache queried tokens.
+# TYPE basalt_prefix_cache_query_tokens_total counter
+basalt_prefix_cache_query_tokens_total{model_name="qwen4"} 0
+# HELP basalt_draft_tokens_total Total number of speculative draft tokens proposed.
+# TYPE basalt_draft_tokens_total counter
+basalt_draft_tokens_total{model_name="qwen4"} 0
+# HELP basalt_draft_tokens_accepted_total Total number of speculative draft tokens accepted.
+# TYPE basalt_draft_tokens_accepted_total counter
+basalt_draft_tokens_accepted_total{model_name="qwen4"} 0
+# HELP basalt_time_to_first_token_seconds Histogram of time to first token in seconds.
+# TYPE basalt_time_to_first_token_seconds histogram
+basalt_time_to_first_token_seconds_bucket{model_name="qwen4",le="0.01"} 0
+basalt_time_to_first_token_seconds_bucket{model_name="qwen4",le="0.025"} 0
+basalt_time_to_first_token_seconds_bucket{model_name="qwen4",le="0.05"} 0
+basalt_time_to_first_token_seconds_bucket{model_name="qwen4",le="0.1"} 0
+basalt_time_to_first_token_seconds_bucket{model_name="qwen4",le="0.25"} 0
+basalt_time_to_first_token_seconds_bucket{model_name="qwen4",le="0.5"} 0
+basalt_time_to_first_token_seconds_bucket{model_name="qwen4",le="1"} 0
+basalt_time_to_first_token_seconds_bucket{model_name="qwen4",le="2.5"} 0
+basalt_time_to_first_token_seconds_bucket{model_name="qwen4",le="5"} 0
+basalt_time_to_first_token_seconds_bucket{model_name="qwen4",le="10"} 0
+basalt_time_to_first_token_seconds_bucket{model_name="qwen4",le="30"} 0
+basalt_time_to_first_token_seconds_bucket{model_name="qwen4",le="60"} 0
+basalt_time_to_first_token_seconds_bucket{model_name="qwen4",le="+Inf"} 0
+basalt_time_to_first_token_seconds_sum{model_name="qwen4"} 0
+basalt_time_to_first_token_seconds_count{model_name="qwen4"} 0
+# HELP basalt_request_duration_seconds Histogram of end to end request latency in seconds.
+# TYPE basalt_request_duration_seconds histogram
+basalt_request_duration_seconds_bucket{model_name="qwen4",le="0.1"} 0
+basalt_request_duration_seconds_bucket{model_name="qwen4",le="0.25"} 0
+basalt_request_duration_seconds_bucket{model_name="qwen4",le="0.5"} 0
+basalt_request_duration_seconds_bucket{model_name="qwen4",le="1"} 0
+basalt_request_duration_seconds_bucket{model_name="qwen4",le="2.5"} 0
+basalt_request_duration_seconds_bucket{model_name="qwen4",le="5"} 0
+basalt_request_duration_seconds_bucket{model_name="qwen4",le="10"} 0
+basalt_request_duration_seconds_bucket{model_name="qwen4",le="30"} 0
+basalt_request_duration_seconds_bucket{model_name="qwen4",le="60"} 0
+basalt_request_duration_seconds_bucket{model_name="qwen4",le="120"} 0
+basalt_request_duration_seconds_bucket{model_name="qwen4",le="300"} 0
+basalt_request_duration_seconds_bucket{model_name="qwen4",le="+Inf"} 0
+basalt_request_duration_seconds_sum{model_name="qwen4"} 0
+basalt_request_duration_seconds_count{model_name="qwen4"} 0
+# HELP basalt_time_per_output_token_seconds Histogram of time per output token in seconds.
+# TYPE basalt_time_per_output_token_seconds histogram
+basalt_time_per_output_token_seconds_bucket{model_name="qwen4",le="0.002"} 0
+basalt_time_per_output_token_seconds_bucket{model_name="qwen4",le="0.005"} 0
+basalt_time_per_output_token_seconds_bucket{model_name="qwen4",le="0.01"} 0
+basalt_time_per_output_token_seconds_bucket{model_name="qwen4",le="0.02"} 0
+basalt_time_per_output_token_seconds_bucket{model_name="qwen4",le="0.05"} 0
+basalt_time_per_output_token_seconds_bucket{model_name="qwen4",le="0.1"} 0
+basalt_time_per_output_token_seconds_bucket{model_name="qwen4",le="0.25"} 0
+basalt_time_per_output_token_seconds_bucket{model_name="qwen4",le="0.5"} 0
+basalt_time_per_output_token_seconds_bucket{model_name="qwen4",le="1"} 0
+basalt_time_per_output_token_seconds_bucket{model_name="qwen4",le="+Inf"} 0
+basalt_time_per_output_token_seconds_sum{model_name="qwen4"} 0
+basalt_time_per_output_token_seconds_count{model_name="qwen4"} 0
+# HELP basalt_model_state Current model state (1 for active state).
+# TYPE basalt_model_state gauge
+basalt_model_state{model_name="qwen4",state="idle"} 1
+basalt_model_state{model_name="qwen4",state="reading"} 0
+basalt_model_state{model_name="qwen4",state="generating"} 0
+basalt_model_state{model_name="qwen4",state="loading"} 0
+basalt_model_state{model_name="qwen4",state="asleep"} 0
+basalt_model_state{model_name="qwen4",state="unloaded"} 0
+# HELP basalt_decode_tokens_per_second Current live decode throughput in tokens per second.
+# TYPE basalt_decode_tokens_per_second gauge
+basalt_decode_tokens_per_second{model_name="qwen4"} 0
+# HELP basalt_prefill_tokens_per_second Current live prefill throughput in tokens per second.
+# TYPE basalt_prefill_tokens_per_second gauge
+basalt_prefill_tokens_per_second{model_name="qwen4"} 0
+# HELP basalt_max_context_tokens Configured maximum context length in tokens.
+# TYPE basalt_max_context_tokens gauge
+basalt_max_context_tokens{model_name="qwen4"} 1048576
+# HELP basalt_prompt_seconds_total Total time spent in prompt processing in seconds.
+# TYPE basalt_prompt_seconds_total counter
+basalt_prompt_seconds_total{model_name="qwen4"} 0
+# HELP basalt_decode_seconds_total Total time spent in token generation in seconds.
+# TYPE basalt_decode_seconds_total counter
+basalt_decode_seconds_total{model_name="qwen4"} 0
+# HELP basalt_experts_spilled Number of routed experts spilled to disk.
+# TYPE basalt_experts_spilled gauge
+basalt_experts_spilled{model_name="qwen4"} 4810
+# HELP basalt_experts_spilled_bytes Bytes of routed experts spilled to disk.
+# TYPE basalt_experts_spilled_bytes gauge
+basalt_experts_spilled_bytes{model_name="qwen4"} 8511237280
+# HELP basalt_experts Total number of routed experts.
+# TYPE basalt_experts gauge
+basalt_experts{model_name="qwen4"} 10240
+# HELP basalt_decode_gaps_over_bar_total Decode gaps over the bar by cause since the engine started.
+# TYPE basalt_decode_gaps_over_bar_total counter
+basalt_decode_gaps_over_bar_total{model_name="qwen4",cause="window_gpu"} 0
+basalt_decode_gaps_over_bar_total{model_name="qwen4",cause="cpu_offload"} 0
+basalt_decode_gaps_over_bar_total{model_name="qwen4",cause="kv"} 0
+basalt_decode_gaps_over_bar_total{model_name="qwen4",cause="emit"} 0
+basalt_decode_gaps_over_bar_total{model_name="qwen4",cause="idle"} 0
+basalt_decode_gaps_over_bar_total{model_name="qwen4",cause="command"} 0
+basalt_decode_gaps_over_bar_total{model_name="qwen4",cause="other"} 0
+# HELP basalt_decode_gap_max_ms The largest decode gap over the bar since the engine started, in milliseconds.
+# TYPE basalt_decode_gap_max_ms gauge
+basalt_decode_gap_max_ms{model_name="qwen4"} 0
+# HELP basalt_engine_decode_busy_seconds_total Engine time inside the model's decode calls, in seconds: the decode windows only (no prompt reads, no first window of a request, no waits or writes). With basalt_engine_decode_tokens_total it gives the decode rate of the windows.
+# TYPE basalt_engine_decode_busy_seconds_total counter
+basalt_engine_decode_busy_seconds_total{model_name="qwen4"} 0
+# HELP basalt_engine_decode_tokens_total Tokens from the windows counted in basalt_engine_decode_busy_seconds_total.
+# TYPE basalt_engine_decode_tokens_total counter
+basalt_engine_decode_tokens_total{model_name="qwen4"} 0
+# HELP basalt_gpu_expert_slots Number of routed expert slots currently held on the GPU.
+# TYPE basalt_gpu_expert_slots gauge
+basalt_gpu_expert_slots{model_name="qwen4",gpu="0",name="NVIDIA GeForce RTX 5080 Laptop GPU"} 1100
+# HELP basalt_gpu_memory_part_bytes GPU memory breakdown in bytes by part.
+# TYPE basalt_gpu_memory_part_bytes gauge
+basalt_gpu_memory_part_bytes{model_name="qwen4",gpu="0",name="NVIDIA GeForce RTX 5080 Laptop GPU",part="experts"} 1946157056
+basalt_gpu_memory_part_bytes{model_name="qwen4",gpu="0",name="NVIDIA GeForce RTX 5080 Laptop GPU",part="kv"} 0
+basalt_gpu_memory_part_bytes{model_name="qwen4",gpu="0",name="NVIDIA GeForce RTX 5080 Laptop GPU",part="other"} 13555924992
+# HELP basalt_gpu_memory_used_bytes GPU memory used in bytes.
+# TYPE basalt_gpu_memory_used_bytes gauge
+basalt_gpu_memory_used_bytes{gpu="0",name="NVIDIA GeForce RTX 5080 Laptop GPU"} 15502082048
+# HELP basalt_gpu_memory_total_bytes GPU memory total in bytes.
+# TYPE basalt_gpu_memory_total_bytes gauge
+basalt_gpu_memory_total_bytes{gpu="0",name="NVIDIA GeForce RTX 5080 Laptop GPU"} 17094934528
+# HELP basalt_gpu_utilization_ratio GPU utilization ratio (0 to 1).
+# TYPE basalt_gpu_utilization_ratio gauge
+basalt_gpu_utilization_ratio{gpu="0",name="NVIDIA GeForce RTX 5080 Laptop GPU"} 0
+# HELP basalt_gpu_temperature_celsius GPU temperature in Celsius.
+# TYPE basalt_gpu_temperature_celsius gauge
+basalt_gpu_temperature_celsius{gpu="0",name="NVIDIA GeForce RTX 5080 Laptop GPU"} 53
+# HELP basalt_gpu_power_watts GPU power draw in Watts.
+# TYPE basalt_gpu_power_watts gauge
+basalt_gpu_power_watts{gpu="0",name="NVIDIA GeForce RTX 5080 Laptop GPU"} 6.923
+# HELP basalt_ram_used_bytes Host RAM used in bytes.
+# TYPE basalt_ram_used_bytes gauge
+basalt_ram_used_bytes 60096143360
+# HELP basalt_ram_total_bytes Host RAM total in bytes.
+# TYPE basalt_ram_total_bytes gauge
+basalt_ram_total_bytes 65405947904
+# HELP basalt_ram_part_bytes Host RAM breakdown in bytes by part.
+# TYPE basalt_ram_part_bytes gauge
+basalt_ram_part_bytes{part="experts"} 7111442432
+basalt_ram_part_bytes{part="page_cache"} 43608494080
+basalt_ram_part_bytes{part="other"} 52984700928
